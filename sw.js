@@ -1,8 +1,8 @@
 // Serve from cache immediately (works offline); refresh the cache in the background when online.
 const CACHE = 'ccc-v1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const EXTRAS = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']; // nice to have: './' does not exist on every host
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.add('index.html').then(() => Promise.allSettled(EXTRAS.map(f => c.add(f))))).then(() => self.skipWaiting()));
 });
 // Only remove this app's own old caches: other apps share this web address.
 self.addEventListener('activate', e => {
